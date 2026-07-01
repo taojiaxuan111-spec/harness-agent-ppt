@@ -1,0 +1,1572 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learn Claude Code：Agent Harness 20 章导读</title>
+  <style>
+    :root {
+      --ink: #172026;
+      --muted: #5f6b73;
+      --paper: #f7f4ee;
+      --line: #d9d2c4;
+      --panel: #fffdf8;
+      --soft: #efe9de;
+      --accent: #2f6f73;
+      --accent-2: #c66a34;
+      --accent-3: #7d4e57;
+      --good: #2f7d4f;
+      --warn: #b1662e;
+      --danger: #b44747;
+      --shadow: 0 24px 70px rgba(42, 35, 24, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(47, 111, 115, 0.06) 0 1px, transparent 1px 100%),
+        linear-gradient(180deg, rgba(47, 111, 115, 0.05) 0 1px, transparent 1px 100%),
+        var(--paper);
+      background-size: 44px 44px;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .slides {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 420ms cubic-bezier(.22, .9, .22, 1);
+      will-change: transform;
+    }
+
+    .slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      padding: 56px 76px 72px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(360px, .9fr);
+      gap: 36px;
+      align-items: stretch;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 28px;
+      border: 1px solid rgba(23, 32, 38, 0.12);
+      pointer-events: none;
+    }
+
+    .slide::after {
+      content: attr(data-num);
+      position: absolute;
+      right: 42px;
+      top: 35px;
+      color: rgba(23, 32, 38, 0.25);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: center;
+      padding-right: 88px;
+    }
+
+    .hero .content {
+      gap: 14px;
+    }
+
+    .hero h1 {
+      font-size: 3.72rem;
+    }
+
+    .hero .subtitle {
+      font-size: 1.18rem;
+      line-height: 1.52;
+    }
+
+    .hero .big-line {
+      gap: 10px;
+      margin-top: 0;
+    }
+
+    .hero .formula-part {
+      padding: 10px 13px;
+      font-size: .98rem;
+    }
+
+    .hero .cards {
+      gap: 10px;
+    }
+
+    .hero .card {
+      padding: 13px 14px;
+    }
+
+    .hero .card strong {
+      margin-bottom: 4px;
+      font-size: .98rem;
+    }
+
+    .hero .card span {
+      font-size: .92rem;
+      line-height: 1.38;
+    }
+
+    .hero .takeaway {
+      padding: 12px 15px;
+      font-size: 1.04rem;
+      line-height: 1.42;
+    }
+
+    .content {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+      z-index: 1;
+    }
+
+    .visual {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 10px;
+      color: var(--accent);
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: .88rem;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 3px;
+      background: var(--accent);
+    }
+
+    h1,
+    h2 {
+      margin: 0;
+      font-weight: 850;
+      max-width: 980px;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      font-size: 4.2rem;
+      line-height: 1.06;
+    }
+
+    h2 {
+      font-size: 3.25rem;
+      line-height: 1.16;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.32rem;
+      line-height: 1.72;
+      max-width: 900px;
+    }
+
+    .big-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .formula-part {
+      border: 1px solid rgba(23, 32, 38, 0.12);
+      background: var(--panel);
+      padding: 12px 15px;
+      border-radius: 8px;
+      box-shadow: 0 10px 26px rgba(42, 35, 24, 0.08);
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .formula-op {
+      color: var(--accent-2);
+      font-weight: 900;
+      font-size: 1.45rem;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: rgba(255, 253, 248, 0.92);
+      border: 1px solid rgba(23, 32, 38, 0.12);
+      border-radius: 8px;
+      padding: 16px 17px;
+      box-shadow: 0 12px 34px rgba(42, 35, 24, 0.07);
+    }
+
+    .card strong {
+      display: block;
+      font-size: 1.04rem;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .card span {
+      display: block;
+      color: var(--muted);
+      line-height: 1.48;
+      font-size: .96rem;
+    }
+
+    .bullets {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .bullets li {
+      display: grid;
+      grid-template-columns: 8px 1fr;
+      gap: 12px;
+      align-items: start;
+      color: var(--muted);
+      font-size: 1.1rem;
+      line-height: 1.5;
+    }
+
+    .bullets li::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      margin-top: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+
+    .takeaway {
+      border-left: 5px solid var(--accent);
+      padding: 14px 17px;
+      background: rgba(255, 253, 248, 0.82);
+      color: var(--ink);
+      font-size: 1.12rem;
+      line-height: 1.52;
+      border-radius: 0 8px 8px 0;
+      max-width: 900px;
+    }
+
+    .chapter-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 22px;
+    }
+
+    .chapter-layout > div:first-child {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .mini {
+      background: rgba(255, 253, 248, 0.88);
+      border: 1px solid rgba(23, 32, 38, 0.12);
+      border-radius: 8px;
+      padding: 14px 15px;
+      min-height: 132px;
+    }
+
+    .mini b {
+      display: block;
+      font-size: .9rem;
+      color: var(--accent);
+      margin-bottom: 7px;
+    }
+
+    .mini p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.46;
+    }
+
+    .keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      align-content: flex-start;
+      padding: 8px 10px;
+      border: 1px dashed rgba(23, 32, 38, 0.16);
+      background: rgba(255, 253, 248, 0.62);
+      border-radius: 8px;
+    }
+
+    .keywords::before {
+      content: "本页术语";
+      color: var(--accent);
+      font-weight: 850;
+      font-size: .9rem;
+      margin-right: 2px;
+    }
+
+    .tag {
+      border: 1px solid color-mix(in srgb, var(--accent), white 58%);
+      background: color-mix(in srgb, var(--accent), white 88%);
+      color: color-mix(in srgb, var(--accent), black 22%);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-weight: 750;
+      line-height: 1.12;
+      min-height: 42px;
+      min-width: 96px;
+      max-width: 168px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      white-space: normal;
+    }
+
+    .term-en {
+      color: var(--ink);
+      font-size: .74rem;
+      font-weight: 850;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .term-zh {
+      color: color-mix(in srgb, var(--accent), black 10%);
+      font-size: .82rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .slide[data-num="10"] .visual {
+      align-items: flex-start;
+      padding-top: 22px;
+    }
+
+    .slide[data-num="10"] .keywords {
+      flex-wrap: nowrap;
+      gap: 6px;
+      padding: 7px 8px;
+    }
+
+    .slide[data-num="10"] .keywords::before {
+      flex: 0 0 auto;
+      font-size: .84rem;
+    }
+
+    .slide[data-num="10"] .tag {
+      height: 52px;
+      min-height: 52px;
+      min-width: 76px;
+      max-width: 144px;
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+
+    .slide[data-num="10"] .term-en {
+      font-size: .68rem;
+    }
+
+    .slide[data-num="10"] .term-zh {
+      font-size: .78rem;
+    }
+
+    .diagram {
+      width: 100%;
+      max-width: 520px;
+      background: var(--panel);
+      border: 1px solid rgba(23, 32, 38, 0.14);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .diagram svg {
+      width: 100%;
+      max-height: 344px;
+    }
+
+    .diagram-caption {
+      width: 100%;
+      border-top: 1px solid rgba(23, 32, 38, 0.10);
+      padding-top: 12px;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+
+    .diagram-caption b {
+      color: var(--accent);
+      margin-right: 4px;
+    }
+
+    .map {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .map-item {
+      min-height: 72px;
+      padding: 11px;
+      border: 1px solid rgba(23, 32, 38, 0.12);
+      background: rgba(255, 253, 248, 0.9);
+      border-radius: 8px;
+    }
+
+    .map-item b {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 3px;
+      font-size: .9rem;
+    }
+
+    .map-item span {
+      display: block;
+      color: var(--muted);
+      font-size: .82rem;
+      line-height: 1.28;
+    }
+
+    .controls {
+      position: fixed;
+      right: 22px;
+      bottom: 20px;
+      display: flex;
+      gap: 8px;
+      z-index: 8;
+      padding: 8px;
+      border: 1px solid rgba(23, 32, 38, 0.12);
+      background: rgba(255, 253, 248, 0.86);
+      backdrop-filter: blur(12px);
+      border-radius: 8px;
+    }
+
+    .control {
+      width: 42px;
+      height: 42px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .control:hover {
+      background: rgba(47, 111, 115, 0.12);
+    }
+
+    .counter {
+      position: fixed;
+      left: 24px;
+      bottom: 24px;
+      z-index: 8;
+      color: var(--muted);
+      font-size: .95rem;
+      font-weight: 750;
+      background: rgba(255, 253, 248, 0.82);
+      border: 1px solid rgba(23, 32, 38, 0.10);
+      border-radius: 8px;
+      padding: 10px 12px;
+      backdrop-filter: blur(12px);
+    }
+
+    .progress {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      height: 5px;
+      width: 100%;
+      z-index: 9;
+      background: rgba(23, 32, 38, 0.08);
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 280ms ease;
+    }
+
+    svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .svg-text {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      fill: var(--ink);
+      font-weight: 800;
+    }
+
+    .svg-muted {
+      fill: var(--muted);
+      font-weight: 650;
+    }
+
+    .node {
+      fill: #fffdf8;
+      stroke: rgba(23, 32, 38, 0.18);
+      stroke-width: 2;
+    }
+
+    .node-accent {
+      fill: color-mix(in srgb, var(--accent), white 84%);
+      stroke: var(--accent);
+      stroke-width: 2.5;
+    }
+
+    .line {
+      stroke: color-mix(in srgb, var(--accent), black 8%);
+      stroke-width: 4;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .thin-line {
+      stroke: rgba(23, 32, 38, 0.24);
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @media (max-width: 980px) {
+      body {
+        overflow: auto;
+      }
+
+      .deck {
+        min-height: 100vh;
+        overflow: hidden;
+      }
+
+      .slide {
+        padding: 42px 24px 88px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        overflow-y: auto;
+      }
+
+      .slide::before {
+        inset: 14px;
+      }
+
+      .slide::after {
+        right: 26px;
+        top: 21px;
+      }
+
+      h1 {
+        font-size: 2.65rem;
+      }
+
+      h2 {
+        font-size: 2.2rem;
+      }
+
+      .subtitle {
+        font-size: 1.08rem;
+        line-height: 1.62;
+      }
+
+      .cards,
+      .chapter-grid,
+      .map {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .diagram {
+        max-width: 420px;
+      }
+
+      .controls {
+        right: 14px;
+        bottom: 14px;
+      }
+
+      .counter {
+        left: 14px;
+        bottom: 17px;
+      }
+    }
+
+    @media print {
+      body {
+        overflow: visible;
+        background: white;
+      }
+
+      .deck,
+      .slides {
+        display: block;
+        width: auto;
+        height: auto;
+      }
+
+      .slide {
+        break-after: page;
+        width: 100vw;
+        height: 100vh;
+      }
+
+      .controls,
+      .counter,
+      .progress {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-live="polite">
+    <div class="slides" id="slides">
+      <section class="slide hero" data-num="00" style="--accent:#2f6f73;--accent-2:#c66a34;--accent-3:#7d4e57;">
+        <div class="content">
+          <div class="eyebrow">Learn Claude Code 总览</div>
+          <h1>这 20 章在讲：给模型造一个能工作的世界</h1>
+          <p class="subtitle">它不是主要教“怎样写一个更聪明的模型”，而是在教你怎样给一个已经会推理的模型配上工具、记忆、权限、任务和协作环境。这个环境就是 Agent Harness。</p>
+          <div class="big-line" aria-label="核心公式">
+            <span class="formula-part">模型</span>
+            <span class="formula-op">+</span>
+            <span class="formula-part">Harness</span>
+            <span class="formula-op">=</span>
+            <span class="formula-part">能干活的 Agent 产品</span>
+          </div>
+          <div class="cards">
+            <div class="card"><strong>模型负责什么</strong><span>理解目标、选择工具、推理下一步、判断什么时候结束。</span></div>
+            <div class="card"><strong>Harness 负责什么</strong><span>提供工具、执行动作、返回观察结果、控制权限和上下文。</span></div>
+            <div class="card"><strong>最小内核</strong><span>一个循环：模型要用工具，就执行；执行结果再喂回模型。</span></div>
+            <div class="card"><strong>20 章的路线</strong><span>从单循环开始，一层层加上工具、权限、计划、记忆、任务、团队和插件。</span></div>
+          </div>
+          <div class="takeaway">先记住一句话：Agent 的“脑子”是模型，Harness 是它的手、眼睛、工作台和安全边界。</div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="01" style="--accent:#2f6f73;--accent-2:#c66a34;--accent-3:#7d4e57;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s01 Agent Loop</div>
+            <h2>一个循环，让模型真的能行动</h2>
+            <p class="subtitle">原本模型只能告诉你“该运行什么命令”。这一章把“你手动复制命令、运行、再粘贴结果”的过程自动化。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>模型会想办法，但没有手。它输出命令后就停了，看不到命令执行结果。</p></div>
+            <div class="mini"><b>核心机制</b><p>while 循环：模型请求工具 -> Harness 执行 -> 结果回到 messages -> 继续问模型。</p></div>
+            <div class="mini"><b>小白类比</b><p>模型像师傅，Harness 像跑腿的人。师傅说“去查一下”，跑腿查完再回来汇报。</p></div>
+            <div class="mini"><b>记住一句</b><p>Agent 最小形态不是一堆流程图，而是“会把工具结果喂回去”的循环。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">messages</span><span class="tag">tool_use</span><span class="tag">tool_result</span><span class="tag">while true</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Agent Loop diagram">
+              <defs><marker id="arrow1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="var(--accent)"/></marker></defs>
+              <rect class="node" x="45" y="64" width="110" height="62" rx="8"/><text class="svg-text" x="100" y="101" text-anchor="middle">User</text>
+              <rect class="node-accent" x="155" y="178" width="110" height="62" rx="8"/><text class="svg-text" x="210" y="214" text-anchor="middle">LLM</text>
+              <rect class="node" x="265" y="64" width="110" height="62" rx="8"/><text class="svg-text" x="320" y="101" text-anchor="middle">Tool</text>
+              <path class="line" d="M126 128 C145 155, 163 169, 184 178" marker-end="url(#arrow1)"/>
+              <path class="line" d="M262 178 C285 160, 302 145, 315 127" marker-end="url(#arrow1)"/>
+              <path class="line" d="M319 128 C319 255, 270 320, 210 320 C147 320, 101 254, 100 129" marker-end="url(#arrow1)"/>
+              <text class="svg-muted" x="210" y="354" text-anchor="middle">工具结果回到上下文，循环继续</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="02" style="--accent:#326aa3;--accent-2:#c66a34;--accent-3:#7d4e57;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s02 Tool Use</div>
+            <h2>多给一个能力，只多注册一个工具</h2>
+            <p class="subtitle">从只会 bash，变成会读文件、写文件、编辑、搜索。循环不用变，变的是工具池和分发表。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>所有事情都靠 shell 做，容易笨重、危险，也不适合结构化操作。</p></div>
+            <div class="mini"><b>核心机制</b><p>TOOL_HANDLERS 分发表：工具名对应一个处理函数，模型选工具，Harness 查表执行。</p></div>
+            <div class="mini"><b>小白类比</b><p>不再只有一把锤子，而是有工具箱。模型决定拿螺丝刀还是卷尺。</p></div>
+            <div class="mini"><b>记住一句</b><p>好 Harness 的工具是可组合的，新增工具不应该改坏主循环。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">dispatch map</span><span class="tag">read_file</span><span class="tag">write_file</span><span class="tag">parallel tools</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Tool pool diagram">
+              <rect class="node-accent" x="139" y="34" width="142" height="58" rx="8"/><text class="svg-text" x="210" y="70" text-anchor="middle">LLM 选择工具</text>
+              <rect class="node" x="111" y="144" width="198" height="62" rx="8"/><text class="svg-text" x="210" y="181" text-anchor="middle">TOOL_HANDLERS</text>
+              <path class="line" d="M210 93 L210 140"/>
+              <g>
+                <rect class="node" x="31" y="282" width="78" height="54" rx="8"/><text class="svg-muted" x="70" y="314" text-anchor="middle">bash</text>
+                <rect class="node" x="121" y="282" width="78" height="54" rx="8"/><text class="svg-muted" x="160" y="314" text-anchor="middle">read</text>
+                <rect class="node" x="211" y="282" width="78" height="54" rx="8"/><text class="svg-muted" x="250" y="314" text-anchor="middle">write</text>
+                <rect class="node" x="301" y="282" width="78" height="54" rx="8"/><text class="svg-muted" x="340" y="314" text-anchor="middle">edit</text>
+              </g>
+              <path class="thin-line" d="M210 206 L70 282"/><path class="thin-line" d="M210 206 L160 282"/><path class="thin-line" d="M210 206 L250 282"/><path class="thin-line" d="M210 206 L340 282"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="03" style="--accent:#b44747;--accent-2:#2f6f73;--accent-3:#7d4e57;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s03 Permission</div>
+            <h2>先过门，再执行</h2>
+            <p class="subtitle">当 Agent 能改文件、跑命令之后，最重要的问题变成：什么可以直接做，什么必须拦住，什么需要问人。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>模型可能误删、越界写入、运行危险命令。没有权限层，就没有安全边界。</p></div>
+            <div class="mini"><b>核心机制</b><p>Permission pipeline：每次工具执行前先判断 allow、deny 或 ask。</p></div>
+            <div class="mini"><b>小白类比</b><p>像公司门禁：有的人能进，有的门要审批，有些区域永远不让进。</p></div>
+            <div class="mini"><b>记住一句</b><p>给 Agent 自由之前，先画清楚它能活动的范围。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">allow</span><span class="tag">deny</span><span class="tag">ask</span><span class="tag">sandbox</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Permission gate diagram">
+              <rect class="node" x="39" y="64" width="118" height="58" rx="8"/><text class="svg-text" x="98" y="99" text-anchor="middle">Tool Call</text>
+              <rect class="node-accent" x="149" y="172" width="122" height="76" rx="8"/><text class="svg-text" x="210" y="205" text-anchor="middle">Permission</text><text class="svg-muted" x="210" y="228" text-anchor="middle">gate</text>
+              <rect class="node" x="286" y="51" width="94" height="48" rx="8"/><text class="svg-muted" x="333" y="80" text-anchor="middle">Allow</text>
+              <rect class="node" x="286" y="181" width="94" height="48" rx="8"/><text class="svg-muted" x="333" y="210" text-anchor="middle">Ask</text>
+              <rect class="node" x="286" y="311" width="94" height="48" rx="8"/><text class="svg-muted" x="333" y="340" text-anchor="middle">Deny</text>
+              <path class="line" d="M157 94 C190 106, 205 133, 209 170"/>
+              <path class="thin-line" d="M271 191 L286 83"/><path class="thin-line" d="M272 210 L286 205"/><path class="thin-line" d="M271 229 L286 335"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="04" style="--accent:#7d4e57;--accent-2:#2f6f73;--accent-3:#c66a34;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s04 Hooks</div>
+            <h2>扩展能力，挂在循环旁边</h2>
+            <p class="subtitle">权限、日志、审计、提醒这些逻辑，不必全塞进主循环。Hook 让扩展点变清楚。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>功能越来越多时，如果全写进循环，核心代码会越来越乱。</p></div>
+            <div class="mini"><b>核心机制</b><p>PreToolUse、PostToolUse 等插口：工具执行前后触发附加逻辑。</p></div>
+            <div class="mini"><b>小白类比</b><p>像流水线上的检查站：产品继续往前走，旁边的人负责盖章、记录和提醒。</p></div>
+            <div class="mini"><b>记住一句</b><p>Hook 的价值是“可扩展”，让新能力挂上去，而不是把循环改碎。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">PreToolUse</span><span class="tag">PostToolUse</span><span class="tag">audit</span><span class="tag">extension point</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Hooks diagram">
+              <path class="line" d="M54 210 H366"/>
+              <rect class="node" x="42" y="179" width="86" height="62" rx="8"/><text class="svg-muted" x="85" y="215" text-anchor="middle">Call</text>
+              <rect class="node-accent" x="167" y="179" width="86" height="62" rx="8"/><text class="svg-text" x="210" y="215" text-anchor="middle">Tool</text>
+              <rect class="node" x="292" y="179" width="86" height="62" rx="8"/><text class="svg-muted" x="335" y="215" text-anchor="middle">Result</text>
+              <rect class="node" x="146" y="72" width="128" height="48" rx="8"/><text class="svg-muted" x="210" y="101" text-anchor="middle">Pre Hook</text>
+              <rect class="node" x="146" y="300" width="128" height="48" rx="8"/><text class="svg-muted" x="210" y="329" text-anchor="middle">Post Hook</text>
+              <path class="thin-line" d="M210 120 V178"/><path class="thin-line" d="M210 241 V300"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="05" style="--accent:#2f7d4f;--accent-2:#b1662e;--accent-3:#326aa3;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s05 TodoWrite</div>
+            <h2>先列计划，减少跑偏和漏项</h2>
+            <p class="subtitle">复杂任务里，Agent 很容易做着做着忘了目标。TodoWrite 把计划显式写出来，让执行有轨道。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>没有计划时，Agent 可能只完成眼前一步，忘记后续检查、测试或收尾。</p></div>
+            <div class="mini"><b>核心机制</b><p>维护 TodoItem 列表，标记 pending、in_progress、completed。</p></div>
+            <div class="mini"><b>小白类比</b><p>像做菜前写菜单和步骤：买菜、切菜、开火、尝味、装盘。</p></div>
+            <div class="mini"><b>记住一句</b><p>计划不是装饰，它是让 Agent 不迷路的外部记忆。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">todo_write</span><span class="tag">status</span><span class="tag">plan</span><span class="tag">progress</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Todo list diagram">
+              <rect class="node-accent" x="74" y="55" width="272" height="310" rx="8"/>
+              <text class="svg-text" x="210" y="98" text-anchor="middle">TodoWrite</text>
+              <g class="svg-muted" font-size="18">
+                <rect class="node" x="103" y="130" width="214" height="44" rx="8"/><text x="152" y="158">理解任务</text><path class="line" d="M116 152 l10 10 l22 -24"/>
+                <rect class="node" x="103" y="190" width="214" height="44" rx="8"/><text x="152" y="218">修改代码</text><circle cx="127" cy="211" r="10" fill="var(--accent)"/>
+                <rect class="node" x="103" y="250" width="214" height="44" rx="8"/><text x="152" y="278">运行验证</text><circle cx="127" cy="271" r="10" fill="none" stroke="var(--muted)" stroke-width="3"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="06" style="--accent:#8a5b2d;--accent-2:#326aa3;--accent-3:#2f7d4f;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s06 Subagent</div>
+            <h2>大任务拆小，每个小任务有干净上下文</h2>
+            <p class="subtitle">主 Agent 不必把所有细节都塞进自己的对话。它可以派一个子 Agent 去查资料、改局部、总结结果。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>长任务里上下文会变脏，细节太多会分散注意力。</p></div>
+            <div class="mini"><b>核心机制</b><p>Subagent 使用新的 messages 数组，独立完成小任务，只把最终摘要带回主对话。</p></div>
+            <div class="mini"><b>小白类比</b><p>像组长让同事去调查一个问题，同事回来只汇报结论和证据。</p></div>
+            <div class="mini"><b>记住一句</b><p>Subagent 的重点不是“多一个模型”，而是隔离上下文。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">fresh messages</span><span class="tag">delegation</span><span class="tag">isolation</span><span class="tag">summary</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Subagent diagram">
+              <rect class="node-accent" x="137" y="45" width="146" height="62" rx="8"/><text class="svg-text" x="210" y="82" text-anchor="middle">Main Agent</text>
+              <rect class="node" x="42" y="240" width="110" height="62" rx="8"/><text class="svg-muted" x="97" y="276" text-anchor="middle">Sub A</text>
+              <rect class="node" x="155" y="240" width="110" height="62" rx="8"/><text class="svg-muted" x="210" y="276" text-anchor="middle">Sub B</text>
+              <rect class="node" x="268" y="240" width="110" height="62" rx="8"/><text class="svg-muted" x="323" y="276" text-anchor="middle">Sub C</text>
+              <path class="line" d="M178 108 L97 239"/><path class="line" d="M210 108 V239"/><path class="line" d="M242 108 L323 239"/>
+              <path class="thin-line" d="M97 302 C127 350, 293 350, 323 302"/>
+              <text class="svg-muted" x="210" y="370" text-anchor="middle">只回传最终摘要</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="07" style="--accent:#52743d;--accent-2:#b1662e;--accent-3:#326aa3;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s07 Skill Loading</div>
+            <h2>知识不要全塞进去，用到再加载</h2>
+            <p class="subtitle">Skill 是给 Agent 的专业说明书。系统只先展示目录，需要时再通过工具加载完整内容。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>所有文档都放进 prompt，会浪费上下文，也让模型难以抓重点。</p></div>
+            <div class="mini"><b>核心机制</b><p>SkillManifest 提供名称和简介；load_skill 工具按需读取详细说明。</p></div>
+            <div class="mini"><b>小白类比</b><p>像图书馆：先看目录，需要哪本书再去书架上取。</p></div>
+            <div class="mini"><b>记住一句</b><p>好知识系统不是“塞满”，而是让模型知道有什么、该取什么。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">skills catalog</span><span class="tag">load_skill</span><span class="tag">on demand</span><span class="tag">knowledge</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Skill loading diagram">
+              <rect class="node-accent" x="60" y="65" width="300" height="76" rx="8"/><text class="svg-text" x="210" y="109" text-anchor="middle">Skills Catalog</text>
+              <rect class="node" x="76" y="205" width="74" height="110" rx="8"/><text class="svg-muted" x="113" y="264" text-anchor="middle">PDF</text>
+              <rect class="node" x="172" y="205" width="74" height="110" rx="8"/><text class="svg-muted" x="209" y="264" text-anchor="middle">Review</text>
+              <rect class="node" x="268" y="205" width="74" height="110" rx="8"/><text class="svg-muted" x="305" y="264" text-anchor="middle">MCP</text>
+              <path class="line" d="M210 142 V202"/>
+              <text class="svg-muted" x="210" y="354" text-anchor="middle">目录常驻，正文按需加载</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="08" style="--accent:#6a6e3a;--accent-2:#b1662e;--accent-3:#7d4e57;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s08 Context Compact</div>
+            <h2>上下文会满，所以要会腾地方</h2>
+            <p class="subtitle">Agent 工作久了，messages 会越来越长。压缩机制负责保留重要信息，减少无用细节。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>对话历史、工具输出、日志都很占空间，超过上下文窗口后模型就无法继续。</p></div>
+            <div class="mini"><b>核心机制</b><p>四层压缩：截断大输出、压缩旧结果、预算控制、必要时总结历史。</p></div>
+            <div class="mini"><b>小白类比</b><p>像整理书桌：当前资料放手边，旧资料归档，大垃圾先扔。</p></div>
+            <div class="mini"><b>记住一句</b><p>长期运行的 Agent 必须会管理上下文，不能只会一直追加。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">snip</span><span class="tag">micro compact</span><span class="tag">budget</span><span class="tag">auto compact</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Context compact diagram">
+              <rect class="node" x="64" y="55" width="292" height="68" rx="8"/><text class="svg-muted" x="210" y="94" text-anchor="middle">巨大 messages</text>
+              <rect class="node-accent" x="120" y="174" width="180" height="74" rx="8"/><text class="svg-text" x="210" y="206" text-anchor="middle">Compact</text><text class="svg-muted" x="210" y="229" text-anchor="middle">压缩管线</text>
+              <rect class="node" x="96" y="302" width="228" height="54" rx="8"/><text class="svg-muted" x="210" y="334" text-anchor="middle">更短但保留重点</text>
+              <path class="line" d="M210 124 V173"/><path class="line" d="M210 249 V301"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="09" style="--accent:#6d5c9f;--accent-2:#b1662e;--accent-3:#2f7d4f;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s09 Memory</div>
+            <h2>压缩会丢细节，记忆负责长期保留</h2>
+            <p class="subtitle">上下文压缩是“腾地方”，Memory 是“长期存档”。二者不是一回事。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>只靠压缩，重要偏好、项目事实和历史结论可能被概括掉。</p></div>
+            <div class="mini"><b>核心机制</b><p>筛选该记的内容，提取成结构化记忆，再整理到长期文件或索引中。</p></div>
+            <div class="mini"><b>小白类比</b><p>像笔记本：桌面可以清空，但关键结论要写进本子，下次还能翻。</p></div>
+            <div class="mini"><b>记住一句</b><p>Context 是当前工作台，Memory 是长期档案柜。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">selection</span><span class="tag">extraction</span><span class="tag">consolidation</span><span class="tag">MEMORY.md</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Memory diagram">
+              <rect class="node-accent" x="83" y="47" width="254" height="66" rx="8"/><text class="svg-text" x="210" y="87" text-anchor="middle">当前对话</text>
+              <rect class="node" x="49" y="178" width="96" height="62" rx="8"/><text class="svg-muted" x="97" y="214" text-anchor="middle">筛选</text>
+              <rect class="node" x="162" y="178" width="96" height="62" rx="8"/><text class="svg-muted" x="210" y="214" text-anchor="middle">提取</text>
+              <rect class="node" x="275" y="178" width="96" height="62" rx="8"/><text class="svg-muted" x="323" y="214" text-anchor="middle">整理</text>
+              <rect class="node" x="107" y="304" width="206" height="55" rx="8"/><text class="svg-muted" x="210" y="337" text-anchor="middle">长期记忆文件</text>
+              <path class="line" d="M210 114 V176"/><path class="thin-line" d="M145 209 H162"/><path class="thin-line" d="M258 209 H275"/><path class="line" d="M323 241 C310 288, 266 304, 210 304"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="10" style="--accent:#475c7a;--accent-2:#b1662e;--accent-3:#7d4e57;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s10 System Prompt</div>
+            <h2>系统提示词不是写死的，是组装出来的</h2>
+            <p class="subtitle">一个成熟 Agent 的 system prompt 会随工作区、工具、技能、记忆和连接状态变化。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>把所有规则写成一个超长字符串，难维护，也无法根据当前状态变化。</p></div>
+            <div class="mini"><b>核心机制</b><p>把身份、工具说明、workspace、skills、memory 等分段拼接，并可缓存。</p></div>
+            <div class="mini"><b>小白类比</b><p>像上班前整理工位说明：今天在哪、有什么工具、有哪些规矩。</p></div>
+            <div class="mini"><b>记住一句</b><p>System prompt 是 Harness 每轮递给模型的“工作说明书”。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">assemble_system_prompt</span><span class="tag">sections</span><span class="tag">workspace</span><span class="tag">cache</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="System prompt assembly diagram">
+              <rect class="node" x="48" y="50" width="112" height="48" rx="8"/><text class="svg-muted" x="104" y="79" text-anchor="middle">身份</text>
+              <rect class="node" x="260" y="50" width="112" height="48" rx="8"/><text class="svg-muted" x="316" y="79" text-anchor="middle">工具</text>
+              <rect class="node" x="48" y="144" width="112" height="48" rx="8"/><text class="svg-muted" x="104" y="173" text-anchor="middle">记忆</text>
+              <rect class="node" x="260" y="144" width="112" height="48" rx="8"/><text class="svg-muted" x="316" y="173" text-anchor="middle">技能</text>
+              <rect class="node-accent" x="105" y="256" width="210" height="76" rx="8"/><text class="svg-text" x="210" y="289" text-anchor="middle">System Prompt</text><text class="svg-muted" x="210" y="312" text-anchor="middle">每轮动态组装</text>
+              <path class="thin-line" d="M104 98 L177 256"/><path class="thin-line" d="M316 98 L243 256"/><path class="thin-line" d="M104 192 L177 256"/><path class="thin-line" d="M316 192 L243 256"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="11" style="--accent:#b1662e;--accent-2:#326aa3;--accent-3:#2f7d4f;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s11 Error Recovery</div>
+            <h2>错误不是终点，而是换一种方式继续</h2>
+            <p class="subtitle">真实 Agent 会遇到限流、输出太长、上下文太长、模型临时失败。Harness 要能分类处理。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>API 报错或上下文过长时，如果直接退出，Agent 就无法完成长任务。</p></div>
+            <div class="mini"><b>核心机制</b><p>重试、退避、提升 max_tokens、触发压缩、切换 fallback model、要求 continuation。</p></div>
+            <div class="mini"><b>小白类比</b><p>像开车遇到路障：可以等一等、换路线、减载，或者叫备用车。</p></div>
+            <div class="mini"><b>记住一句</b><p>生产级 Agent 的成熟度，很大一部分体现在失败后怎么恢复。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">retry</span><span class="tag">backoff</span><span class="tag">fallback</span><span class="tag">reactive compact</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Error recovery diagram">
+              <rect class="node-accent" x="132" y="42" width="156" height="62" rx="8"/><text class="svg-text" x="210" y="79" text-anchor="middle">Error</text>
+              <rect class="node" x="42" y="171" width="96" height="58" rx="8"/><text class="svg-muted" x="90" y="205" text-anchor="middle">Retry</text>
+              <rect class="node" x="162" y="171" width="96" height="58" rx="8"/><text class="svg-muted" x="210" y="205" text-anchor="middle">Compact</text>
+              <rect class="node" x="282" y="171" width="96" height="58" rx="8"/><text class="svg-muted" x="330" y="205" text-anchor="middle">Fallback</text>
+              <rect class="node" x="112" y="300" width="196" height="54" rx="8"/><text class="svg-muted" x="210" y="332" text-anchor="middle">继续执行任务</text>
+              <path class="line" d="M210 105 V170"/><path class="thin-line" d="M90 229 L177 300"/><path class="thin-line" d="M210 229 V300"/><path class="thin-line" d="M330 229 L243 300"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="12" style="--accent:#885c2b;--accent-2:#2f7d4f;--accent-3:#326aa3;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s12 Task System</div>
+            <h2>把大目标拆成可保存、可依赖的小任务</h2>
+            <p class="subtitle">Todo 更像当前会话的小计划；Task System 是跨会话、跨 Agent 的任务底座。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>复杂目标做不完、需要恢复、需要多人协作时，内存里的 todo 不够用。</p></div>
+            <div class="mini"><b>核心机制</b><p>任务落盘成记录，包含状态、负责人、依赖 blockedBy、描述和结果。</p></div>
+            <div class="mini"><b>小白类比</b><p>像项目管理看板：任务有编号、有状态，有些任务要等前置任务完成。</p></div>
+            <div class="mini"><b>记住一句</b><p>Task System 让目标从“聊天内容”变成“可恢复的工程状态”。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">TaskRecord</span><span class="tag">blockedBy</span><span class="tag">claim</span><span class="tag">durable state</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Task DAG diagram">
+              <rect class="node" x="46" y="78" width="110" height="56" rx="8"/><text class="svg-muted" x="101" y="111" text-anchor="middle">task A</text>
+              <rect class="node" x="264" y="78" width="110" height="56" rx="8"/><text class="svg-muted" x="319" y="111" text-anchor="middle">task B</text>
+              <rect class="node-accent" x="155" y="194" width="110" height="56" rx="8"/><text class="svg-text" x="210" y="228" text-anchor="middle">task C</text>
+              <rect class="node" x="155" y="310" width="110" height="56" rx="8"/><text class="svg-muted" x="210" y="344" text-anchor="middle">task D</text>
+              <path class="line" d="M101 135 L180 194"/><path class="line" d="M319 135 L240 194"/><path class="line" d="M210 251 V310"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="13" style="--accent:#6a7046;--accent-2:#b1662e;--accent-3:#7d4e57;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s13 Background Tasks</div>
+            <h2>慢操作放后台，主循环继续思考</h2>
+            <p class="subtitle">有些命令会跑很久。后台任务让 Agent 不必傻等，可以先拿到占位结果，后面再收到完成通知。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>测试、构建、下载等慢命令会阻塞主循环，Agent 等不到结果时不能继续安排别的事。</p></div>
+            <div class="mini"><b>核心机制</b><p>后台线程执行慢任务，立即返回 task id；完成后把通知注入下一轮 messages。</p></div>
+            <div class="mini"><b>小白类比</b><p>像餐厅取号：先给你号码，你可以坐下等，叫号时再去拿结果。</p></div>
+            <div class="mini"><b>记住一句</b><p>后台任务让 Harness 从“同步等待”升级成“异步协作”。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">background thread</span><span class="tag">placeholder</span><span class="tag">notification</span><span class="tag">non-blocking</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Background task diagram">
+              <rect class="node-accent" x="72" y="74" width="142" height="62" rx="8"/><text class="svg-text" x="143" y="111" text-anchor="middle">主循环</text>
+              <rect class="node" x="236" y="74" width="112" height="62" rx="8"/><text class="svg-muted" x="292" y="111" text-anchor="middle">占位结果</text>
+              <rect class="node" x="118" y="235" width="184" height="66" rx="8"/><text class="svg-muted" x="210" y="274" text-anchor="middle">后台执行慢命令</text>
+              <path class="line" d="M214 105 H235"/><path class="line" d="M143 137 C143 184, 170 219, 210 235"/><path class="thin-line" d="M302 268 C360 220, 354 139, 292 136"/>
+              <text class="svg-muted" x="210" y="347" text-anchor="middle">完成后注入通知</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="14" style="--accent:#9a6a2f;--accent-2:#326aa3;--accent-3:#2f7d4f;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s14 Cron Scheduler</div>
+            <h2>按时间触发任务，不需要人一直推</h2>
+            <p class="subtitle">Cron 让 Harness 能在某个时间自动给 Agent 一个任务，比如“每天早上检查一次”。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>没有调度器，Agent 只能在用户发消息时动一下，不能按计划主动开始工作。</p></div>
+            <div class="mini"><b>核心机制</b><p>独立线程检查时间，命中后把 scheduled prompt 放入队列，主循环再处理。</p></div>
+            <div class="mini"><b>小白类比</b><p>像闹钟：时间到了，闹钟不替你干活，但会把你叫醒去做。</p></div>
+            <div class="mini"><b>记住一句</b><p>Cron 负责“什么时候该开始”，Agent 负责“开始后怎么做”。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">schedule</span><span class="tag">cron queue</span><span class="tag">timer thread</span><span class="tag">durable definition</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Cron scheduler diagram">
+              <circle class="node-accent" cx="210" cy="154" r="91"/>
+              <path class="line" d="M210 154 L210 98"/><path class="line" d="M210 154 L260 180"/>
+              <circle cx="210" cy="154" r="6" fill="var(--accent)"/>
+              <rect class="node" x="91" y="292" width="238" height="54" rx="8"/><text class="svg-muted" x="210" y="324" text-anchor="middle">到点 -> 注入任务</text>
+              <path class="thin-line" d="M210 246 V292"/>
+              <text class="svg-muted" x="210" y="52" text-anchor="middle">Cron Scheduler</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="15" style="--accent:#2f6f73;--accent-2:#885c2b;--accent-3:#7d4e57;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s15 Agent Teams</div>
+            <h2>一个 Agent 忙不过来，就组队</h2>
+            <p class="subtitle">团队不是玄学，是多个持久队友线程，加上一个能收发消息的总线。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>大任务有多个方向，单 Agent 串行处理慢，也容易把上下文弄得很重。</p></div>
+            <div class="mini"><b>核心机制</b><p>spawn teammate，给每个队友收件箱；通过 MessageBus 异步通信。</p></div>
+            <div class="mini"><b>小白类比</b><p>像一个小项目组：每个人有自己的工位和邮箱，组长发任务，大家回消息。</p></div>
+            <div class="mini"><b>记住一句</b><p>Agent Teams 的关键是通信和状态，不只是“多开几个模型”。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">MessageBus</span><span class="tag">inbox</span><span class="tag">teammate thread</span><span class="tag">parallel work</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Agent team diagram">
+              <rect class="node-accent" x="151" y="54" width="118" height="58" rx="8"/><text class="svg-text" x="210" y="89" text-anchor="middle">Lead</text>
+              <rect class="node" x="45" y="226" width="96" height="56" rx="8"/><text class="svg-muted" x="93" y="259" text-anchor="middle">A</text>
+              <rect class="node" x="162" y="226" width="96" height="56" rx="8"/><text class="svg-muted" x="210" y="259" text-anchor="middle">B</text>
+              <rect class="node" x="279" y="226" width="96" height="56" rx="8"/><text class="svg-muted" x="327" y="259" text-anchor="middle">C</text>
+              <rect class="node" x="111" y="334" width="198" height="44" rx="8"/><text class="svg-muted" x="210" y="362" text-anchor="middle">Message Bus</text>
+              <path class="line" d="M190 113 L93 226"/><path class="line" d="M210 113 V226"/><path class="line" d="M230 113 L327 226"/>
+              <path class="thin-line" d="M93 282 L162 334"/><path class="thin-line" d="M210 282 V334"/><path class="thin-line" d="M327 282 L258 334"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="16" style="--accent:#7d4e57;--accent-2:#326aa3;--accent-3:#2f7d4f;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s16 Team Protocols</div>
+            <h2>队友之间要有固定说法</h2>
+            <p class="subtitle">团队协作不能只靠自由聊天。协议让请求、回复、审批、结束都变得可解析。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>没有格式约定，队友可能误解请求、漏掉计划审批、结束时不汇报。</p></div>
+            <div class="mini"><b>核心机制</b><p>结构化 request-response：请求计划、审查计划、关机握手、总结回传。</p></div>
+            <div class="mini"><b>小白类比</b><p>像公司里的工单模板：谁请求、要什么、何时回复、完成标准是什么。</p></div>
+            <div class="mini"><b>记住一句</b><p>协议让多个 Agent 的协作从“聊天”变成“可运行流程”。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">request</span><span class="tag">response</span><span class="tag">plan approval</span><span class="tag">shutdown summary</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Team protocol diagram">
+              <rect class="node-accent" x="53" y="82" width="118" height="62" rx="8"/><text class="svg-text" x="112" y="119" text-anchor="middle">Lead</text>
+              <rect class="node" x="249" y="82" width="118" height="62" rx="8"/><text class="svg-muted" x="308" y="119" text-anchor="middle">Teammate</text>
+              <path class="line" d="M172 104 H248"/><text class="svg-muted" x="210" y="84" text-anchor="middle">REQUEST</text>
+              <path class="line" d="M248 132 H172"/><text class="svg-muted" x="210" y="166" text-anchor="middle">RESPONSE</text>
+              <rect class="node" x="94" y="240" width="232" height="76" rx="8"/><text class="svg-muted" x="210" y="271" text-anchor="middle">固定字段</text><text class="svg-muted" x="210" y="296" text-anchor="middle">计划 / 证据 / 总结</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="17" style="--accent:#416d58;--accent-2:#b1662e;--accent-3:#326aa3;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s17 Autonomous Agents</div>
+            <h2>队友自己看板，有活就认领</h2>
+            <p class="subtitle">从“Lead 一个个分配”升级到“队友空闲时自己找可做任务”。这是团队自治的开始。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>如果所有任务都靠 Lead 指派，Lead 会成为瓶颈，队友空闲也不会主动推进。</p></div>
+            <div class="mini"><b>核心机制</b><p>队友有 idle loop，定期查看任务板，找到未阻塞任务就 claim 并执行。</p></div>
+            <div class="mini"><b>小白类比</b><p>像值班同事：没被点名也会看工单池，看到自己能做的就接走。</p></div>
+            <div class="mini"><b>记住一句</b><p>自治不是失控，而是有任务板、有认领规则、有完成回报。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">idle loop</span><span class="tag">claim task</span><span class="tag">self organization</span><span class="tag">board polling</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Autonomous agents diagram">
+              <rect class="node-accent" x="58" y="54" width="304" height="70" rx="8"/><text class="svg-text" x="210" y="96" text-anchor="middle">任务看板</text>
+              <rect class="node" x="54" y="201" width="90" height="56" rx="8"/><text class="svg-muted" x="99" y="234" text-anchor="middle">Agent A</text>
+              <rect class="node" x="165" y="201" width="90" height="56" rx="8"/><text class="svg-muted" x="210" y="234" text-anchor="middle">Agent B</text>
+              <rect class="node" x="276" y="201" width="90" height="56" rx="8"/><text class="svg-muted" x="321" y="234" text-anchor="middle">Agent C</text>
+              <path class="line" d="M99 200 C103 160, 136 132, 174 124"/><path class="line" d="M210 200 V125"/><path class="line" d="M321 200 C317 160, 284 132, 246 124"/>
+              <text class="svg-muted" x="210" y="329" text-anchor="middle">空闲 -> 查看 -> 认领 -> 执行</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="18" style="--accent:#6b5d39;--accent-2:#326aa3;--accent-3:#2f7d4f;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s18 Worktree Isolation</div>
+            <h2>各干各的目录，互不干扰</h2>
+            <p class="subtitle">多个 Agent 并行改同一个项目时，最怕互相覆盖。Worktree 给每个任务独立工作区。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>并行任务都在同一个目录改文件，会产生冲突、覆盖和混乱状态。</p></div>
+            <div class="mini"><b>核心机制</b><p>Task 绑定 WorktreeRecord；队友认领任务后，在对应目录里读写和执行。</p></div>
+            <div class="mini"><b>小白类比</b><p>像每个厨师有自己的操作台，最后再把成品汇总，而不是都挤在一个案板上。</p></div>
+            <div class="mini"><b>记住一句</b><p>任务管目标，worktree 管现场；并行协作必须隔离现场。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">git worktree</span><span class="tag">workspace</span><span class="tag">task binding</span><span class="tag">isolation</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Worktree isolation diagram">
+              <rect class="node-accent" x="154" y="50" width="112" height="54" rx="8"/><text class="svg-text" x="210" y="82" text-anchor="middle">Repo</text>
+              <path class="line" d="M210 105 V154"/>
+              <circle cx="210" cy="164" r="10" fill="var(--accent)"/>
+              <path class="thin-line" d="M210 164 L89 247"/><path class="thin-line" d="M210 164 L210 247"/><path class="thin-line" d="M210 164 L331 247"/>
+              <rect class="node" x="43" y="248" width="92" height="62" rx="8"/><text class="svg-muted" x="89" y="284" text-anchor="middle">wt A</text>
+              <rect class="node" x="164" y="248" width="92" height="62" rx="8"/><text class="svg-muted" x="210" y="284" text-anchor="middle">wt B</text>
+              <rect class="node" x="285" y="248" width="92" height="62" rx="8"/><text class="svg-muted" x="331" y="284" text-anchor="middle">wt C</text>
+              <text class="svg-muted" x="210" y="360" text-anchor="middle">独立目录，独立修改</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="19" style="--accent:#326aa3;--accent-2:#2f7d4f;--accent-3:#b1662e;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s19 MCP Tools</div>
+            <h2>外部能力接进同一个工具池</h2>
+            <p class="subtitle">MCP 把外部工具用标准协议暴露给 Agent。Harness 负责发现、连接、组装和路由调用。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>每接一个外部服务都手写集成，会让工具系统越来越乱。</p></div>
+            <div class="mini"><b>核心机制</b><p>连接 MCP server，发现 tools，把它们命名成 mcp__server__tool 并加入工具池。</p></div>
+            <div class="mini"><b>小白类比</b><p>像插排：不同设备都用标准插头接进来，Agent 只看到可用工具。</p></div>
+            <div class="mini"><b>记住一句</b><p>MCP 是给 Agent 接外部能力的标准接口，不是另一个主循环。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">MCP server</span><span class="tag">tool discovery</span><span class="tag">transport</span><span class="tag">tool pool</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="MCP tools diagram">
+              <rect class="node-accent" x="131" y="54" width="158" height="62" rx="8"/><text class="svg-text" x="210" y="91" text-anchor="middle">Tool Pool</text>
+              <rect class="node" x="45" y="225" width="92" height="62" rx="8"/><text class="svg-muted" x="91" y="261" text-anchor="middle">Docs</text>
+              <rect class="node" x="164" y="225" width="92" height="62" rx="8"/><text class="svg-muted" x="210" y="261" text-anchor="middle">DB</text>
+              <rect class="node" x="283" y="225" width="92" height="62" rx="8"/><text class="svg-muted" x="329" y="261" text-anchor="middle">Browser</text>
+              <path class="line" d="M177 116 L91 224"/><path class="line" d="M210 116 V224"/><path class="line" d="M243 116 L329 224"/>
+              <text class="svg-muted" x="210" y="347" text-anchor="middle">MCP 发现工具，Harness 统一调用</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-num="20" style="--accent:#2f6f73;--accent-2:#c66a34;--accent-3:#326aa3;">
+        <div class="content chapter-layout">
+          <div>
+            <div class="eyebrow">s20 Comprehensive Agent</div>
+            <h2>机制很多，循环还是一个</h2>
+            <p class="subtitle">最后一章把前 19 章的机制放回同一个系统：工具、权限、记忆、任务、团队、worktree、MCP 都围绕一个 Agent Loop 运转。</p>
+          </div>
+          <div class="chapter-grid">
+            <div class="mini"><b>解决的问题</b><p>前面每章单独讲一个机制，真实 Agent 需要把它们组合起来。</p></div>
+            <div class="mini"><b>核心机制</b><p>LLM 前组装 prompt、压缩、注入通知；工具前做权限和 hook；执行后回填结果。</p></div>
+            <div class="mini"><b>小白类比</b><p>像一辆完整汽车：发动机还是那个循环，周围加了刹车、仪表、导航、车门和后备箱。</p></div>
+            <div class="mini"><b>记住一句</b><p>学完 20 章，你真正学到的是如何围绕模型搭建一个可用的工作环境。</p></div>
+          </div>
+          <div class="keywords"><span class="tag">assemble tool pool</span><span class="tag">hooks</span><span class="tag">memory</span><span class="tag">teams</span><span class="tag">MCP</span></div>
+        </div>
+        <div class="visual">
+          <div class="diagram">
+            <svg viewBox="0 0 420 420" role="img" aria-label="Comprehensive agent diagram">
+              <circle class="node-accent" cx="210" cy="210" r="66"/>
+              <text class="svg-text" x="210" y="204" text-anchor="middle">Agent</text>
+              <text class="svg-text" x="210" y="228" text-anchor="middle">Loop</text>
+              <g>
+                <rect class="node" x="151" y="35" width="118" height="46" rx="8"/><text class="svg-muted" x="210" y="64" text-anchor="middle">Prompt</text>
+                <rect class="node" x="295" y="105" width="92" height="46" rx="8"/><text class="svg-muted" x="341" y="134" text-anchor="middle">Tools</text>
+                <rect class="node" x="312" y="256" width="78" height="46" rx="8"/><text class="svg-muted" x="351" y="285" text-anchor="middle">MCP</text>
+                <rect class="node" x="151" y="340" width="118" height="46" rx="8"/><text class="svg-muted" x="210" y="369" text-anchor="middle">Tasks</text>
+                <rect class="node" x="30" y="256" width="78" height="46" rx="8"/><text class="svg-muted" x="69" y="285" text-anchor="middle">Memory</text>
+                <rect class="node" x="32" y="105" width="92" height="46" rx="8"/><text class="svg-muted" x="78" y="134" text-anchor="middle">Hooks</text>
+              </g>
+              <path class="thin-line" d="M210 82 V144"/><path class="thin-line" d="M295 138 L263 170"/><path class="thin-line" d="M316 264 L267 240"/><path class="thin-line" d="M210 276 V340"/><path class="thin-line" d="M107 264 L154 240"/><path class="thin-line" d="M124 138 L157 170"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="counter" id="counter">1 / 21</div>
+  <div class="controls" aria-label="幻灯片控制">
+    <button class="control" id="prev" title="上一页" aria-label="上一页">
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button class="control" id="next" title="下一页" aria-label="下一页">
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const track = document.getElementById("slides");
+    const counter = document.getElementById("counter");
+    const progressBar = document.getElementById("progressBar");
+    const prev = document.getElementById("prev");
+    const next = document.getElementById("next");
+    let current = 0;
+
+    function readHash() {
+      const raw = window.location.hash.replace("#", "");
+      const parsed = Number.parseInt(raw, 10);
+      if (!Number.isNaN(parsed)) {
+        current = Math.min(Math.max(parsed - 1, 0), slides.length - 1);
+      }
+    }
+
+    function render() {
+      track.style.transform = `translateX(${-current * 100}%)`;
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+      prev.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+      history.replaceState(null, "", `#${current + 1}`);
+    }
+
+    function go(delta) {
+      current = Math.min(Math.max(current + delta, 0), slides.length - 1);
+      render();
+    }
+
+    prev.addEventListener("click", () => go(-1));
+    next.addEventListener("click", () => go(1));
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight" || event.key === "PageDown" || event.key === " ") {
+        event.preventDefault();
+        go(1);
+      }
+      if (event.key === "ArrowLeft" || event.key === "PageUp") {
+        event.preventDefault();
+        go(-1);
+      }
+      if (event.key === "Home") {
+        current = 0;
+        render();
+      }
+      if (event.key === "End") {
+        current = slides.length - 1;
+        render();
+      }
+    });
+
+    window.addEventListener("hashchange", () => {
+      readHash();
+      render();
+    });
+
+    const termText = {
+      "messages": "消息列表",
+      "tool_use": "工具请求",
+      "tool_result": "工具结果",
+      "while true": "循环继续",
+      "dispatch map": "工具分发表",
+      "read_file": "读文件",
+      "write_file": "写文件",
+      "parallel tools": "并行用工具",
+      "allow": "允许执行",
+      "deny": "直接拦截",
+      "ask": "询问用户",
+      "sandbox": "安全沙箱",
+      "PreToolUse": "工具前检查",
+      "PostToolUse": "工具后处理",
+      "audit": "审计记录",
+      "extension point": "扩展插口",
+      "todo_write": "写任务清单",
+      "status": "任务状态",
+      "plan": "行动计划",
+      "progress": "进度跟踪",
+      "fresh messages": "干净上下文",
+      "delegation": "任务委派",
+      "isolation": "隔离",
+      "summary": "总结回传",
+      "skills catalog": "技能目录",
+      "load_skill": "加载技能",
+      "on demand": "按需读取",
+      "knowledge": "知识资料",
+      "snip": "截短大输出",
+      "micro compact": "小压缩",
+      "budget": "上下文预算",
+      "auto compact": "自动压缩",
+      "selection": "筛选记忆",
+      "extraction": "提取要点",
+      "consolidation": "整理归档",
+      "MEMORY.md": "记忆文件",
+      "assemble_system_prompt": "组装系统提示",
+      "sections": "分段拼接",
+      "workspace": "工作目录",
+      "cache": "缓存",
+      "retry": "重试",
+      "backoff": "等一会再试",
+      "fallback": "备用模型",
+      "reactive compact": "出错后压缩",
+      "TaskRecord": "任务记录",
+      "blockedBy": "前置依赖",
+      "claim": "认领任务",
+      "durable state": "可保存状态",
+      "background thread": "后台线程",
+      "placeholder": "占位结果",
+      "notification": "完成通知",
+      "non-blocking": "不阻塞等待",
+      "schedule": "定时安排",
+      "cron queue": "定时队列",
+      "timer thread": "计时线程",
+      "durable definition": "可保存规则",
+      "MessageBus": "消息总线",
+      "inbox": "收件箱",
+      "teammate thread": "队友线程",
+      "parallel work": "并行工作",
+      "request": "请求",
+      "response": "回复",
+      "plan approval": "计划审批",
+      "shutdown summary": "结束总结",
+      "idle loop": "空闲轮询",
+      "claim task": "认领看板任务",
+      "self organization": "自组织协作",
+      "board polling": "查看任务板",
+      "git worktree": "独立工作目录",
+      "task binding": "任务绑定目录",
+      "MCP server": "MCP 服务",
+      "tool discovery": "发现外部工具",
+      "transport": "连接通道",
+      "tool pool": "工具池",
+      "assemble tool pool": "组装工具池",
+      "hooks": "钩子扩展",
+      "memory": "记忆",
+      "teams": "团队协作",
+      "MCP": "MCP 插件"
+    };
+
+    const svgText = {
+      "User": "用户",
+      "Tool": "工具",
+      "LLM": "大模型",
+      "LLM 选择工具": "大模型选择工具",
+      "TOOL_HANDLERS": "工具分发表",
+      "bash": "命令",
+      "read": "读取",
+      "write": "写入",
+      "edit": "编辑",
+      "Tool Call": "工具请求",
+      "Permission": "权限",
+      "gate": "门禁",
+      "Allow": "允许",
+      "Ask": "询问",
+      "Deny": "拦截",
+      "Call": "请求",
+      "Result": "结果",
+      "Pre Hook": "工具前钩子",
+      "Post Hook": "工具后钩子",
+      "TodoWrite": "任务清单",
+      "Main Agent": "主助手",
+      "Sub A": "子助手 A",
+      "Sub B": "子助手 B",
+      "Sub C": "子助手 C",
+      "Skills Catalog": "技能目录",
+      "PDF": "PDF",
+      "Review": "审查",
+      "Cron Scheduler": "定时器",
+      "Lead": "负责人",
+      "Teammate": "队友",
+      "REQUEST": "请求",
+      "RESPONSE": "回复",
+      "Agent A": "队友 A",
+      "Agent B": "队友 B",
+      "Agent C": "队友 C",
+      "Repo": "主项目",
+      "wt A": "目录 A",
+      "wt B": "目录 B",
+      "wt C": "目录 C",
+      "Tool Pool": "工具池",
+      "Docs": "文档",
+      "DB": "数据库",
+      "Browser": "浏览器",
+      "Agent": "助手",
+      "Loop": "循环",
+      "Prompt": "提示词",
+      "Tools": "工具",
+      "Tasks": "任务",
+      "Memory": "记忆",
+      "Hooks": "钩子"
+    };
+
+    const diagramCaptions = {
+      "01": "从用户问题开始，大模型决定要不要用工具；工具执行完，把结果放回上下文，大模型再继续判断下一步。",
+      "02": "大模型不直接执行所有事情，而是从工具池里选一个工具；Harness 通过工具分发表找到对应处理函数。",
+      "03": "每次工具请求先经过权限门禁：安全的直接允许，危险的拦截，不确定的先问用户。",
+      "04": "主流程仍然向前走；工具执行前后各有一个插口，用来挂权限、日志、提醒等附加能力。",
+      "05": "任务清单把长任务拆成步骤：哪些做完了、正在做什么、下一步是什么，都会显式记录。",
+      "06": "主助手把小任务交给子助手；子助手用独立上下文完成工作，最后只把结论带回来。",
+      "07": "系统先给大模型看技能目录；真正需要某个技能时，再加载那份完整说明，避免上下文被塞满。",
+      "08": "上下文太大时，先裁掉超长输出，再压缩旧信息，最后保留一份更短但可继续工作的历史。",
+      "09": "不是所有聊天都要记住；先筛选重要内容，再提取成要点，最后整理进长期记忆。",
+      "10": "系统提示词由多个模块拼出来：身份、工具、记忆、技能、工作目录都会按当前状态组合。",
+      "11": "遇到错误时先分类：可以重试就重试，上下文太长就压缩，模型不可用就换备用方案。",
+      "12": "任务之间可以有依赖关系：A、B 完成后，C 才能开始；任务状态会保存下来，方便恢复。",
+      "13": "慢命令丢到后台跑，主循环先拿到占位结果；后台完成后，再把完成通知送回给大模型。",
+      "14": "定时器只负责到点提醒；到点后把任务放进队列，再由 Agent 主循环真正处理。",
+      "15": "负责人可以派出多个队友；队友通过消息总线和收件箱沟通，各自并行工作。",
+      "16": "队友沟通不靠随便聊天，而是用固定请求和回复格式，让计划、结果、总结都能被理解。",
+      "17": "队友空闲时会看任务看板；发现自己能做的任务，就认领并开始执行。",
+      "18": "每个并行任务都有自己的工作目录，避免多个 Agent 同时改同一处而互相覆盖。",
+      "19": "MCP 把外部服务包装成标准工具；Harness 发现它们后，统一加入工具池给大模型选择。",
+      "20": "所有机制都围绕同一个循环：模型思考，工具执行，结果回填；其他系统只是让这个循环更可靠。"
+    };
+
+    function enhanceLearningAid() {
+      document.querySelectorAll(".tag").forEach((tag) => {
+        const key = tag.textContent.trim();
+        if (!termText[key]) return;
+        tag.textContent = "";
+        const en = document.createElement("span");
+        en.className = "term-en";
+        en.textContent = key;
+        const zh = document.createElement("span");
+        zh.className = "term-zh";
+        zh.textContent = termText[key];
+        tag.append(en, zh);
+      });
+
+      document.querySelectorAll("svg text").forEach((textNode) => {
+        const key = textNode.textContent.trim();
+        if (svgText[key]) textNode.textContent = svgText[key];
+      });
+
+      slides.forEach((slide) => {
+        const num = slide.dataset.num;
+        const caption = diagramCaptions[num];
+        const diagram = slide.querySelector(".diagram");
+        if (!caption || !diagram || diagram.querySelector(".diagram-caption")) return;
+        const note = document.createElement("div");
+        note.className = "diagram-caption";
+        const label = document.createElement("b");
+        label.textContent = "读图：";
+        note.appendChild(label);
+        note.append(caption);
+        diagram.appendChild(note);
+      });
+    }
+
+    enhanceLearningAid();
+    readHash();
+    render();
+  </script>
+</body>
+</html>
